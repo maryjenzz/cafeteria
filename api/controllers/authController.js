@@ -1,7 +1,11 @@
-const Usuario = require('../models/usuarioModel');
-const bcrypt = require('bcrypt');
-const jwt = require('jsonwebtoken');
+// Importações
+const Usuario = require('../models/usuarioModel'); // Importa o model responsável por acessar o banco de dados.
+const bcrypt = require('bcrypt'); // Importa o bcrypt, usado para criptografar senhas.
+const jwt = require('jsonwebtoken'); // Importa o JWT (JSON Web Token). Serve para criar um token de autenticação após o login.
 
+// Esse controller gerencia autenticação de usuários
+
+// No cadastro, ele recebe os dados, criptografa a senha usando bcrypt e salva no banco
 const authController = {
     register: async (req, res) => {
         const { nome, email, senha } = req.body;
@@ -16,6 +20,7 @@ const authController = {
         }
     },
 
+    // No login, ele busca o usuário pelo email, compara a senha digitada com a senha criptografada e, se estiver correta, gera um token JWT para autenticação das rotas protegidas.
     login: async (req, res) => {
         const { email, senha } = req.body;
         try {

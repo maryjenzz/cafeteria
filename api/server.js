@@ -1,3 +1,6 @@
+// Esse é o arquivo principal da API.
+// Ele configura o servidor Express, ativa middlewares como CORS e JSON, registra as rotas da aplicação, testa conexão com banco e inicia o servidor na porta configurada no ambiente
+
 const express = require('express');
 const cors = require('cors');
 require('dotenv').config();
@@ -7,6 +10,7 @@ const categoriaRoutes = require('./routes/categoriaRoutes');
 const depoimentoRoutes = require('./routes/depoimentoRoutes');
 const authRoutes = require('./routes/authRoutes');
 const authMiddleware = require('./middlewares/authMiddleware');
+const contatoRoutes = require('./routes/contatoRoutes');
 
 const app = express();
 app.use(cors());
@@ -15,6 +19,7 @@ app.use('/api/produtos', produtoRoutes);
 app.use('/api/categorias', categoriaRoutes);
 app.use('/api/depoimentos', depoimentoRoutes);
 app.use('/api/auth', authRoutes);
+app.use('/api/contatos', contatoRoutes);
 
 app.get('/teste-db', async (req, res) => {
     try {

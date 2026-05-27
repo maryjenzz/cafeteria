@@ -1,5 +1,8 @@
 const Categoria = require('../models/categoriaModel');
 
+// Esse controller gerencia as categorias do sistema
+// Ele possui funções para listar, criar e deletar categorias
+// As funções usam o model Categoria para acessar o banco de dados e retornam respostas em JSON para a API
 const categoriaController = {
     getAll: async (req, res) => {
         try {

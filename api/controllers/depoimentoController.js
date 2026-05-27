@@ -1,5 +1,7 @@
 const Depoimento = require('../models/depoimentoModel');
 
+// Esse controller gerencia os depoimentos do sistema
+// Ele possui funções para listar, criar e excluir depoimentos
 const depoimentoController = {
     getAll: async (req, res) => {
         try {

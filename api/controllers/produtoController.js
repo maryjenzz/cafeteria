@@ -1,5 +1,8 @@
 const Produto = require('../models/produtoModel');
 
+// Esse controller gerencia os produtos do sistema
+// Ele possui funções para listar, criar e excluir produtos
+
 const produtoController = {
     getAll: async (req, res) => {
         try {
