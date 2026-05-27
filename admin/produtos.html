@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <title>Gerenciar Produtos - Admin</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="bg-light">
+    <nav class="navbar navbar-dark bg-dark px-3">
+        <a class="navbar-brand" href="dashboard.html">← Voltar ao Painel</a>
+    </nav>
+
+    <div class="container mt-4">
+        <div class="row">
+            <div class="col-md-4">
+                <div class="card p-3 shadow-sm">
+                    <h5>Novo Produto</h5>
+                    <form id="formProduto">
+                        <div class="mb-3">
+                            <label>Nome do Produto</label>
+                            <input type="text" id="nome" class="form-control" required>
+                        </div>
+                        <div class="mb-3">
+                            <label>Preço (R$)</label>
+                            <input type="number" id="preco" step="0.01" class="form-control" required>
+                        </div>
+                        <div class="mb-3">
+                            <label>Categoria</label>
+                            <select id="categoria_id" class="form-select" required>
+                                <option value="">Selecione uma categoria...</option>
+                                </select>
+                        </div>
+                        <div class="mb-3">
+                            <label>URL da Imagem</label>
+                            <input type="text" id="imagem" class="form-control" placeholder="http://...">
+                        </div>
+                        <div class="mb-3">
+                            <label>Descrição</label>
+                            <textarea id="descricao" class="form-control" rows="2"></textarea>
+                        </div>
+                        <button type="submit" class="btn btn-brown w-100" style="background: #6f4e37; color: white;">Cadastrar Produto</button>
+                    </form>
+                </div>
+            </div>
+
+            <div class="col-md-8">
+                <div class="card p-3 shadow-sm">
+                    <h5>Itens no Cardápio</h5>
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>Foto</th>
+                                <th>Nome</th>
+                                <th>Preço</th>
+                                <th>Categoria</th>
+                                <th>Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tabelaProdutos">
+                            </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const token = localStorage.getItem('token');
+        if (!token) window.location.href = 'index.html';
+
+        // 1. Carrega as categorias para o formulário
+        async function carregarSelectCategorias() {
+            const res = await fetch('http://localhost:3000/api/categorias');
+            const categorias = await res.json();
+            const select = document.getElementById('categoria_id');
+            
+            categorias.forEach(cat => {
+                const option = document.createElement('option');
+                option.value = cat.id;
+                option.textContent = cat.nome;
+                select.appendChild(option);
+            });
+        }
+
+        // 2. Carrega a lista de produtos
+        async function carregarProdutos() {
+            const res = await fetch('http://localhost:3000/api/produtos');
+            const produtos = await res.json();
+            const tbody = document.getElementById('tabelaProdutos');
+            tbody.innerHTML = '';
+
+            produtos.forEach(p => {
+                tbody.innerHTML += `
+                    <tr>
+                        <td><img src="${p.imagem}" width="40" height="40" class="rounded shadow-sm"></td>
+                        <td>${p.nome}</td>
+                        <td>R$ ${parseFloat(p.preco).toFixed(2)}</td>
+                        <td><span class="badge bg-secondary">${p.categoria_nome || 'Sem Categoria'}</span></td>
+                        <td>
+                            <button class="btn btn-danger btn-sm" onclick="deletarProduto(${p.id})">Excluir</button>
+                        </td>
+                    </tr>
+                `;
+            });
+        }
+
+        // 3. Salvar novo produto
+        document.getElementById('formProduto').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const dados = {
+                nome: document.getElementById('nome').value,
+                preco: document.getElementById('preco').value,
+                categoria_id: document.getElementById('categoria_id').value,
+                imagem: document.getElementById('imagem').value,
+                descricao: document.getElementById('descricao').value
+            };
+
+            const res = await fetch('http://localhost:3000/api/produtos', {
+                method: 'POST',
+                headers: { 
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${token}` 
+                },
+                body: JSON.stringify(dados)
+            });
+
+            if (res.ok) {
+                alert('Produto adicionado!');
+                document.getElementById('formProduto').reset();
+                carregarProdutos();
+            }
+        });
+
+        // 4. Deletar produto
+        async function deletarProduto(id) {
+            if (!confirm('Excluir este produto?')) return;
+            const res = await fetch(`http://localhost:3000/api/produtos/${id}`, {
+                method: 'DELETE',
+                headers: { 'Authorization': `Bearer ${token}` }
+            });
+            if (res.ok) carregarProdutos();
+        }
+
+        // Inicialização
+        carregarSelectCategorias();
+        carregarProdutos();
+    </script>
+</body>
+</html>
